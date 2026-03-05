@@ -1,68 +1,115 @@
-# Xpost Pulverizer
+# 🔥 Xpost Pulverizer
 
-Bulk tweet deletion tool for X (Twitter). Uses your tweet archive to find and delete tweets based on filters.
+**Xpost Pulverizer** is a powerful Python tool for bulk-deleting your old X (Twitter) tweets. It works by parsing your easily requested X Data Archive and filtering tweets down locally before sending deletion requests via the Twitter v2 API.
 
-## Setup
+It features two interfaces: a **CLI Hacker Dashboard** and a **Textual Terminal UI (TUI)**.
+
+## ✨ Features
+
+- **Double Interface**: Choose between a high-speed CLI dashboard or a visual TUI control panel.
+- **Dry Run by Default**: Test your filters safely. It will literally NEVER delete anything unless you explicitly arm the live mode.
+- **Complex Filtering**:
+  - 📅 **Date Ranges**: Delete tweets sent before, after, or between specific dates.
+  - 💬 **Keywords**: Wipe tweets containing specific cringe words or starting with prefixes (e.g., `RT @`).
+  - 📉 **Engagement**: Clean out tweets that flopped (e.g., less than 5 likes / 2 retweets).
+- **Rate Limit Armor**: Automatically detects Twitter's strict API rate limits, initiates a 15-minute wait, and securely resumes the queue without crashing.
+- **Asynchronous & Thread-Safe**: The TUI runs API tasks in the background, keeping the interface snappy and responsive.
+
+---
+
+## 🚀 Setup
+
+### 1. Requirements
+
+Ensure you have Python 3.10+ installed.
 
 ```bash
+git clone https://github.com/radikonreturn/Xpost_Pulverizer.git
+cd Xpost_Pulverizer
+
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-## Usage
+### 2. Getting Your Data Archive
+
+1. Open X (Twitter) on the web.
+2. Go to **Settings and privacy** > **Your account** > **Download an archive of your data**.
+3. Once downloaded and extracted, find the file `data/tweets.js`.
+4. Copy `tweets.js` into this tool's `data/` folder (create the folder if it doesn't exist):
+   ```
+   Xpost_Pulverizer/
+   └── data/
+       └── tweets.js
+   ```
+
+### 3. Getting API Keys
+
+You need a Free Twitter Developer Account.
+1. Go to the [Twitter Developer Portal](https://developer.twitter.com/en/portal).
+2. Create a Project and an App.
+3. Under User Authentication Settings, enable **OAuth 1.0a** and set App Permissions to **Read and Write**.
+4. Generate your keys: **API Key**, **API Key Secret**, **Access Token**, and **Access Token Secret**.
+
+---
+
+## 🖥️ Usage: The Terminal UI (Recommended)
+
+The interactive TUI gives you a visual dashboard to configure filters, preview tweets, and monitor live deletions.
 
 ```bash
-python xpost_pulverizer.py --archive data/tweets.js [OPTIONS]
+python xpost_pulverizer_tui.py
 ```
 
-### Quick Examples
+- **Sidebar**: Enter your API Keys and dial in your filters.
+- **Preview Table**: Hit `Load Archive` to parse your data locally. The table will populate with the tweets matching your filters.
+- **Dry Run**: Press 🟢 `DRY RUN` to simulate the deletion queue in the Event Log.
+- **Live Delete**: Toggle the Dry Run switch off and hit 🔴 `DELETE` to start nuking your posts permanently. Press `q` at any point to safely emergency-stop the worker thread.
+
+---
+
+## ⌨️ Usage: The Hacker CLI
+
+If you prefer scripting or running commands directly, use the CLI. It features a beautiful `colorama` box-drawing UI.
 
 ```bash
-# List all tweets (dry run, safe)
+# View all available flags
+python xpost_pulverizer.py --help
+```
+
+### Environment Variables
+For the CLI, it's recommended to store your API keys in your environment variables:
+```bash
+export XPOST_API_KEY="your_api_key_here"
+export XPOST_API_SECRET="your_api_secret_here"
+export XPOST_ACCESS_TOKEN="your_access_token_here"
+export XPOST_ACCESS_TOKEN_SECRET="your_access_token_secret_here"
+``` *(In Windows PowerShell, use `$env:XPOST_API_KEY="...`)*
+
+### CLI Examples
+
+**Safe Dry Run (List all tweets)**
+```bash
 python xpost_pulverizer.py -a data/tweets.js
-
-# Delete tweets before 2022
-python xpost_pulverizer.py -a data/tweets.js -e 2021-12-31 --delete
-
-# Delete retweets
-python xpost_pulverizer.py -a data/tweets.js --starts-with "RT @" --delete
-
-# Delete tweets with cringe keywords and low engagement
-python xpost_pulverizer.py -a data/tweets.js --contains cringe ratio --max-likes 5 --delete
-
-# Combine: RTs before 2022 with 0 likes
-python xpost_pulverizer.py -a data/tweets.js -e 2021-12-31 --starts-with "RT @" --max-likes 0 --delete
 ```
 
-### All Options
-
-| Flag | Short | Description | Default |
-|---|---|---|---|
-| `--archive` | `-a` | Tweet archive file path | `data/tweets.js` |
-| `--start-date` | `-s` | Start date (YYYY-MM-DD) | None |
-| `--end-date` | `-e` | End date (YYYY-MM-DD) | None |
-| `--starts-with` | | Prefixes to match | None |
-| `--contains` | `-k` | Keywords to match | None |
-| `--max-likes` | | Like threshold | None |
-| `--max-retweets` | | Retweet threshold | None |
-| `--delete` | | Actually delete (default: dry run) | `false` |
-| `--delay` | | Seconds between API calls | `1.2` |
-| `--log` | | Log file path | `pulverizer_log.txt` |
-
-### API Keys
-
-Set via environment variables:
+**Delete Old Retweets**
 ```bash
-export XPOST_API_KEY=your_key
-export XPOST_API_SECRET=your_secret
-export XPOST_ACCESS_TOKEN=your_token
-export XPOST_ACCESS_TOKEN_SECRET=your_token_secret
-export XPOST_BEARER_TOKEN=your_bearer_token
+python xpost_pulverizer.py -a data/tweets.js -e 2022-12-31 --starts-with "RT @" --delete
 ```
 
-Or pass as CLI flags: `--api-key`, `--api-secret`, `--access-token`, `--access-token-secret`, `--bearer-token`
+**Delete Low-Engagement Cringe**
+```bash
+python xpost_pulverizer.py -a data/tweets.js --contains cringe ratio --max-likes 2 --delete
+```
+
+---
 
 ## ⚠️ Warning
 
-- Deletion is **permanent** and cannot be undone
-- Dry run is the default — you must pass `--delete` to actually delete
-- Rate limit protection is built in (3 retries with 15min waits)
+- **Permanent Action**: Tweets deleted through the API cannot be recovered. Always verify your filters using a Dry Run first.
+- **Rate Limits**: The free Twitter v2 API restricts you to 50 deletes per 24 hours (or 1,500 per month depending on tier changes). If you hit the ceiling, the script will gracefully pause and wait, but it may take days to clear hundreds of thousands of tweets.
+
+## 📝 Logs
+
+Every action (DRY, DELETE, API ERROR) is logged to `pulverizer_log.txt`. The log file automatically rotates with date-stamps when it exceeds 1MB.
