@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  xpost-pulverizer:
+    build: .
+    image: radikonreturn/xpost-pulverizer:latest
+    container_name: xpost-pulverizer
+    stdin_open: true # Equivalent to docker run -i
+    tty: true # Equivalent to docker run -t
+    volumes:
+      - ./data:/app/data
+      - ./pulverizer_log.txt:/app/pulverizer_log.txt
+    environment:
+      - TERM=xterm-256color
+      - COLORTERM=truecolor

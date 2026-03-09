@@ -1,0 +1,8 @@
+.git
+.venv
+__pycache__
+.ruff_cache
+pulverizer_log.txt
+Dockerfile
+docker-compose.yml
+.dockerignore

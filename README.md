@@ -19,10 +19,25 @@ It features two interfaces: a **CLI Hacker Dashboard** and a **Textual Terminal 
 
 ## 🚀 Setup
 
-### 1. Requirements
+### 1. Installation
 
+**Option 1: NPM (Easiest)**
+You can install the tool globally via NPM. This will install all Python dependencies and make the tool available as a terminal command:
+```bash
+npm install -g xpost-pulverizer
+```
+
+**Option 2: Docker**
+If you have Docker and Docker Compose installed:
+```bash
+git clone https://github.com/radikonreturn/Xpost_Pulverizer.git
+cd Xpost_Pulverizer
+touch pulverizer_log.txt  # Initialize the log file for Docker mounting
+docker-compose build
+```
+
+**Option 3: Manual Installation (Git Clone)**
 Ensure you have Python 3.10+ installed.
-
 ```bash
 git clone https://github.com/radikonreturn/Xpost_Pulverizer.git
 cd Xpost_Pulverizer
@@ -58,7 +73,14 @@ You need a Free Twitter Developer Account.
 The interactive TUI gives you a visual dashboard to configure filters, preview tweets, and monitor live deletions.
 
 ```bash
+# If installed via NPM:
+xpost-pulverizer-tui
+
+# If installed manually:
 python xpost_pulverizer_tui.py
+
+# If using Docker:
+docker-compose run --rm xpost-pulverizer
 ```
 
 - **Sidebar**: Enter your API Keys and dial in your filters.
@@ -73,8 +95,11 @@ python xpost_pulverizer_tui.py
 If you prefer scripting or running commands directly, use the CLI. It features a beautiful `colorama` box-drawing UI.
 
 ```bash
-# View all available flags
+# View all available flags (Manually)
 python xpost_pulverizer.py --help
+
+# Or if installed via NPM
+xpost-pulverizer --help
 ```
 
 ### Environment Variables
@@ -90,18 +115,20 @@ export XPOST_ACCESS_TOKEN_SECRET="your_access_token_secret_here"
 
 **Safe Dry Run (List all tweets)**
 ```bash
-python xpost_pulverizer.py -a data/tweets.js
+xpost-pulverizer -a data/tweets.js
 ```
 
 **Delete Old Retweets**
 ```bash
-python xpost_pulverizer.py -a data/tweets.js -e 2022-12-31 --starts-with "RT @" --delete
+xpost-pulverizer -a data/tweets.js -e 2022-12-31 --starts-with "RT @" --delete
 ```
 
 **Delete Low-Engagement Cringe**
 ```bash
-python xpost_pulverizer.py -a data/tweets.js --contains cringe ratio --max-likes 2 --delete
+xpost-pulverizer -a data/tweets.js --contains cringe ratio --max-likes 2 --delete
 ```
+
+*(Note: If installed manually without NPM, replace `xpost-pulverizer` with `python xpost_pulverizer.py` or use Docker).*
 
 ---
 

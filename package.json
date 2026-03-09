@@ -1,0 +1,29 @@
+{
+    "name": "xpost-pulverizer",
+    "version": "1.0.0",
+    "description": "A powerful Python tool for bulk-deleting your old X (Twitter) tweets with CLI and TUI interfaces.",
+    "main": "bin/xpost-pulverizer-tui.js",
+    "bin": {
+        "xpost-pulverizer": "./bin/xpost-pulverizer.js",
+        "xpost-pulverizer-tui": "./bin/xpost-pulverizer-tui.js"
+    },
+    "scripts": {
+        "postinstall": "pip install tweepy>=4.14.0 textual>=0.40.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/radikonreturn/Xpost_Pulverizer.git"
+    },
+    "keywords": [
+        "twitter",
+        "x",
+        "tweets",
+        "delete",
+        "cli",
+        "tui",
+        "textual"
+    ],
+    "author": "radikonreturn",
+    "license": "MIT",
+    "dependencies": {}
+}
